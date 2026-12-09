@@ -19,6 +19,7 @@
 - 每個頁面是**單一 HTML**，底圖與 sprite 以 base64 嵌在檔案裡（檔案很大，約 500–800 KB）。請用 Edit／sed／Python 做小範圍替換，**不要重寫整檔**，也不要在對話裡貼出整個檔案。
 - 版面用 em：舞台寬 `100em`，`1em = 寬度/100 px`；`fit()` 依視窗設定舞台 `font-size`。底圖為 1536 px 寬時，`1em = 15.36 px` 的原圖像素。有自己 font-size 的元素，要用 `--f`／`--fs` 變數搭配 `calc(Xem/var(--f))` 定位，否則會跑位。
 - `fit()` 預留頂端空間避免被 Notion 嵌入框右上角的工具列擋住：`Math.min(96,Math.max(24,innerHeight*0.1))`（依嵌入框高度等比例，24–96 px）。固定 96 px 在手機／小嵌入框會讓畫面縮太小。
+- `fit()` 寬度上限用 `innerWidth/0.91`（todoV9）、`innerWidth/0.96`（daily-questV5）：底圖左右有透明邊（約 4.5%／2%），讓舞台略寬於嵌入框、把透明邊推到框外，圖案剛好貼齊兩側。
 - 頁面背景透明、舞台靠底部對齊（`body{display:flex;align-items:flex-end}`）；`archive.html` 是全版面，深棕色背景、置中。
 - 頁面 `<head>` 載入 `config.js` 與 `sync.js`。
 
