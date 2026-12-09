@@ -117,7 +117,8 @@ body{display:flex;align-items:flex-end;justify-content:center;
 #cols b.d{background:#4a2f14}
 .t.hc{text-shadow:0 0 .06em rgba(60,40,10,.55)}
 </style>
-<script src="config.js"></script><script src="sync.js"></script></head>
+<script src="config.js"></script><script src="sync.js"></script>
+<script>window.__zk="zoom:"+location.pathname.split("/").pop();try{window.__z=+localStorage.getItem(window.__zk)||1}catch(e){window.__z=1}</script></head>
 <body>
 <div class="stage" id="stage"><div class="list" id="list" aria-label="To-Do List"></div><div class="ov" id="dt"><span id="dtx"></span></div><div class="ov" id="dw"><span id="dwx"></span></div><div id="clk"><svg viewBox="0 0 166 60" id="clksvg"></svg></div><div id="hit"></div><div id="srt" role="button" aria-label="依日期排序"><i>⇅</i><span>依日期排序</span></div><a id="ach" href="archive.html?v=20261202" target="_blank" rel="noopener" aria-label="成就殿堂"></a><div id="abar"><div id="afl"></div></div><div class="ov" id="anum"><span id="anx">0 / 30</span></div><div class="st st1" id="s1"></div><div class="st st2" id="s2"></div><div class="st st3" id="s3"></div><div id="pop"><div class="pa" id="pm"><span></span></div><div class="pa" id="pe"><span></span></div><div class="pa" id="py"><span></span></div><div id="pg"></div><div class="arw" id="pl"></div><div class="arw" id="pr"></div><div id="pb">返回</div><div id="dim"></div>
 <div id="sheet"><div class="sh-t" id="sht"></div><div class="sh-r"><span>日期</span><input type="date" id="dd"></div><div class="sh-r"><span>時間</span><select id="hh"></select><span>:</span><select id="mm"></select></div>
@@ -333,10 +334,29 @@ body{display:flex;align-items:flex-end;justify-content:center;
   addEventListener("storage",updateAch); addEventListener("sync-applied",updateAch); setInterval(updateAch,2000); updateAch();
   function fit(){
     var w=Math.min(innerWidth/0.91,(innerHeight-Math.min(96,Math.max(24,innerHeight*0.1)))*1.5);
-    document.getElementById("stage").style.fontSize=(w/100)+"px"; var st=document.getElementById("stage"),r=Math.min(96,Math.max(24,innerHeight*0.1));st.style.transform="";var s=Math.max(1,(innerHeight-r)/st.offsetHeight);st.style.transformOrigin="50% 100%";st.style.transform=s>1?"scaleY("+s+")":"";
+    w*=(window.__z||1); document.getElementById("stage").style.fontSize=(w/100)+"px"; var st=document.getElementById("stage"),r=Math.min(96,Math.max(24,innerHeight*0.1));st.style.transform="";var s=Math.max(1,(innerHeight-r)/st.offsetHeight);st.style.transformOrigin="50% 100%";st.style.transform=s>1?"scaleY("+s+")":"";
   }
   addEventListener("resize",fit); fit(); render(); save(); sweep(); setInterval(sweep,2000);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ [].forEach.call(list.querySelectorAll(".t"),shrink); });
+})();
+</script>
+<script>/* 雙指縮放：zoom:<檔名> 存在本機，不同步 */
+(function(){
+  var d0=0,z0=1,t;
+  function dist(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+  function set(z){
+    window.__z=Math.round(Math.min(1.6,Math.max(0.6,z))*100)/100;
+    try{localStorage.setItem(window.__zk,window.__z)}catch(e){}
+    dispatchEvent(new Event("resize"));
+  }
+  document.documentElement.style.touchAction="pan-x pan-y";
+  addEventListener("touchstart",function(e){if(e.touches.length===2){d0=dist(e);z0=window.__z||1;}},{passive:true});
+  addEventListener("touchmove",function(e){if(e.touches.length===2&&d0){e.preventDefault();set(z0*dist(e)/d0);}},{passive:false});
+  addEventListener("touchend",function(e){if(e.touches.length<2)d0=0;},{passive:true});
+  addEventListener("gesturestart",function(e){e.preventDefault();},{passive:false});
+  addEventListener("gesturechange",function(e){e.preventDefault();},{passive:false});
+  /* 觸控板捏合（Mac／iPad 巧控鍵盤）＝ ctrl+滾輪 */
+  addEventListener("wheel",function(e){if(e.ctrlKey){e.preventDefault();set((window.__z||1)*Math.exp(-e.deltaY/200));}},{passive:false});
 })();
 </script>
 </body>
