@@ -113,7 +113,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-family:"Noto 
     shrink();
   });
   hud();
-  function fit(){ var w=Math.min(innerWidth/0.96,(innerHeight-Math.min(96,Math.max(24,innerHeight*0.1)))*(1536/1114)); document.getElementById("stage").style.fontSize=(w/100)+"px"; }
+  function fit(){ var w=Math.min(innerWidth/0.96,(innerHeight-Math.min(96,Math.max(24,innerHeight*0.1)))*(1536/1114)); document.getElementById("stage").style.fontSize=(w/100)+"px"; var st=document.getElementById("stage"),r=Math.min(96,Math.max(24,innerHeight*0.1));st.style.transform="";var s=Math.max(1,(innerHeight-r)/st.offsetHeight);st.style.transformOrigin="50% 100%";st.style.transform=s>1?"scaleY("+s+")":""; }
   addEventListener("resize",fit); fit();
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ rows.forEach(function(r){ shrink(); }); });
 })();

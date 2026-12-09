@@ -333,7 +333,7 @@ body{display:flex;align-items:flex-end;justify-content:center;
   addEventListener("storage",updateAch); addEventListener("sync-applied",updateAch); setInterval(updateAch,2000); updateAch();
   function fit(){
     var w=Math.min(innerWidth/0.91,(innerHeight-Math.min(96,Math.max(24,innerHeight*0.1)))*1.5);
-    document.getElementById("stage").style.fontSize=(w/100)+"px";
+    document.getElementById("stage").style.fontSize=(w/100)+"px"; var st=document.getElementById("stage"),r=Math.min(96,Math.max(24,innerHeight*0.1));st.style.transform="";var s=Math.max(1,(innerHeight-r)/st.offsetHeight);st.style.transformOrigin="50% 100%";st.style.transform=s>1?"scaleY("+s+")":"";
   }
   addEventListener("resize",fit); fit(); render(); save(); sweep(); setInterval(sweep,2000);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ [].forEach.call(list.querySelectorAll(".t"),shrink); });
