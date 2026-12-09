@@ -355,6 +355,21 @@ body{display:flex;align-items:flex-end;justify-content:center;
   addEventListener("touchend",function(e){if(e.touches.length<2)d0=0;},{passive:true});
   addEventListener("gesturestart",function(e){e.preventDefault();},{passive:false});
   addEventListener("gesturechange",function(e){e.preventDefault();},{passive:false});
+  /* 左上角 ＋／－ 按鈕；點中間百分比回到 100% */
+  var bar=document.createElement("div");
+  bar.id="zbar";
+  bar.innerHTML='<button data-z="-">－</button><button data-z="0"></button><button data-z="+">＋</button>';
+  var st=document.createElement("style");
+  st.textContent='#zbar{position:fixed;left:6px;top:6px;z-index:9999;display:flex;gap:3px;opacity:.4;transition:opacity .2s}'+
+    '#zbar:hover,#zbar.on{opacity:1}'+
+    '#zbar button{font:700 14px/1 system-ui,"PingFang TC",sans-serif;color:#f6e3b4;background:#6b4423;border:1px solid #c9a05a;border-radius:7px;min-width:28px;height:26px;padding:0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
+    '#zbar button[data-z="0"]{min-width:44px;font-size:11px}';
+  document.head.appendChild(st); document.body.appendChild(bar);
+  function lbl(){bar.children[1].textContent=Math.round((window.__z||1)*100)+"%";}
+  var _set=set; set=function(z){_set(z);lbl();bar.classList.add("on");clearTimeout(t);t=setTimeout(function(){bar.classList.remove("on")},1500);};
+  bar.addEventListener("click",function(e){var k=e.target.getAttribute("data-z");if(k===null)return;e.stopPropagation();
+    set(k==="0"?1:(window.__z||1)+(k==="+"?0.1:-0.1));});
+  lbl();
   /* 觸控板捏合（Mac／iPad 巧控鍵盤）＝ ctrl+滾輪 */
   addEventListener("wheel",function(e){if(e.ctrlKey){e.preventDefault();set((window.__z||1)*Math.exp(-e.deltaY/200));}},{passive:false});
 })();

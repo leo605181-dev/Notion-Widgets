@@ -22,6 +22,7 @@
 - `fit()` 寬度上限用 `innerWidth/0.91`（todoV9）、`innerWidth/0.96`（daily-questV5）：底圖左右有透明邊（約 4.5%／2%），讓舞台略寬於嵌入框、把透明邊推到框外，圖案剛好貼齊兩側。
 - 使用者要求「只拉高不拉寬，變形沒關係」：`fit()` 設好 font-size 後，若嵌入框比舞台高，對 `#stage` 加 `transform:scaleY(s)`（`transform-origin:50% 100%`），`s=(innerHeight-預留)/stage.offsetHeight`，只放大不縮小。iPad 等高度不足時 `s=1` 不變形。
 - 雙指縮放：`<head>` 讀 `localStorage["zoom:<檔名>"]` 到 `window.__z`（0.6–1.6，預設 1；不在同步清單，每台裝置各自記），`fit()` 裡 `w*=window.__z`。`</body>` 前的腳本處理兩指 touchmove（`passive:false` + `preventDefault`）、擋 iOS `gesture*`、觸控板 ctrl+滾輪，改完觸發 `resize` 讓 `fit()` 重算。`html` 設 `touch-action:pan-x pan-y`，單指仍可捲動 Notion 頁面。
+- 縮放按鈕：同一段腳本在左上角建 `#zbar`（`position:fixed`，不受舞台縮放影響），－／＋ 每次 ±10%，點中間百分比回到 100%；平常半透明（opacity .4），操作時亮 1.5 秒。
 - 頁面背景透明、舞台靠底部對齊（`body{display:flex;align-items:flex-end}`）；`archive.html` 是全版面，深棕色背景、置中。
 - 頁面 `<head>` 載入 `config.js` 與 `sync.js`。
 
