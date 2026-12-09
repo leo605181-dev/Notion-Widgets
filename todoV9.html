@@ -332,7 +332,7 @@ body{display:flex;align-items:flex-end;justify-content:center;
   }
   addEventListener("storage",updateAch); addEventListener("sync-applied",updateAch); setInterval(updateAch,2000); updateAch();
   function fit(){
-    var w=Math.min(innerWidth,(innerHeight-96)*1.5);
+    var w=Math.min(innerWidth,(innerHeight-Math.min(96,Math.max(24,innerHeight*0.1)))*1.5);
     document.getElementById("stage").style.fontSize=(w/100)+"px";
   }
   addEventListener("resize",fit); fit(); render(); save(); sweep(); setInterval(sweep,2000);
