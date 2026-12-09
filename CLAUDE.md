@@ -1,0 +1,47 @@
+# Notion-Widgets 專案說明（給 Claude Code）
+
+這是 YANG 的 Notion 首頁「YANGの書斎」用的自訂 HTML 小工具，用 GitHub Pages 發佈，在 Notion 以 `/嵌入` 嵌入。使用者在 iPad 上操作，**一律用繁體中文溝通**。
+
+## 網址與檔案
+站台：`https://leo605181-dev.github.io/Notion-Widgets/`（所有頁面同一個 origin，所以共用 localStorage）
+
+| 檔案 | 用途 |
+|---|---|
+| `todoV9.html` | 主線任務（Main Quest）。5 列任務、日期牌、7 段式時鐘、成就殿堂 bar、排序按鈕、任務顏色、點日期牌彈出自製月曆 |
+| `daily-questV5.html` | 每日任務（Daily Quest）。5 列、日期便條、Lv／XP 面板 |
+| `archive.html` | 成就殿堂（封存紀錄）。獨立全版面頁，由主線任務的 bar 以新分頁開啟（`archive.html?v=...`） |
+| `sync.js` / `config.js` | 雲端同步。**不要修改或覆蓋 `config.js`**，裡面是使用者的 Apps Script `/exec` 網址 |
+| `index.html` | 入口頁（連到 todoV9 / daily-questV5 / archive） |
+| `apps-script.gs` | 貼在 Google Apps Script 的程式（Drive 存 JSON + 同步 Google 日曆）。**這個在 Google 那邊，不是 GitHub Pages 跑的**；改了要請使用者貼上並「部署 → 管理部署作業 → 新版本」 |
+
+## 重要規則
+- 使用者堅持：**不要重新設計他給的框／底圖**，換圖時要保留所有原功能。
+- 每個頁面是**單一 HTML**，底圖與 sprite 以 base64 嵌在檔案裡（檔案很大，約 500–800 KB）。請用 Edit／sed／Python 做小範圍替換，**不要重寫整檔**，也不要在對話裡貼出整個檔案。
+- 版面用 em：舞台寬 `100em`，`1em = 寬度/100 px`；`fit()` 依視窗設定舞台 `font-size`。底圖為 1536 px 寬時，`1em = 15.36 px` 的原圖像素。有自己 font-size 的元素，要用 `--f`／`--fs` 變數搭配 `calc(Xem/var(--f))` 定位，否則會跑位。
+- `fit()` 預留頂端 96 px（`innerHeight-96`），避免被 Notion 嵌入框右上角的工具列擋住。
+- 頁面背景透明、舞台靠底部對齊（`body{display:flex;align-items:flex-end}`）；`archive.html` 是全版面，深棕色背景、置中。
+- 頁面 `<head>` 載入 `config.js` 與 `sync.js`。
+
+## 資料與同步（localStorage）
+- 主線任務 `td:items`：`[{t, d, id, w?, dt?, ar?, c?}]`。`t`=文字、`d`=已勾選、`w`=日期時間（毫秒）、`c`=顏色 1–11（Google 日曆 colorId；0／無＝預設）。最少維持 5 列（`MIN`）。
+- 封存 `td:archive`：`[{id, t, done, w}]`。勾選任務會跳出視窗：直接封存／保留一天後封存／返回。
+- XP `xp:awards`：`q:YYYY-M-D:i`=20（每日任務）、`t:<id>`=50（主線任務）。等級 = `floor(總XP/200)+1`。
+- 每日任務 `dq3:texts`、`dq3:done:YYYY-M-D`。
+- 成就殿堂 bar：目標每 30 件封存升一級（0–29 顯示 `x / 30`），星星依進度亮 0–3 顆。
+- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；頁面在首次拉取完成前先隱藏（最長 3 秒）；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。
+- 主線任務與每日任務的 `refresh()`、`sync-applied` 監聽、`hud()` 每 2 秒更新，改動時不要拿掉。
+
+## Google 日曆同步（apps-script.gs）
+- `td:items` 中有日期 `w` 的任務 → 預設日曆的 30 分鐘事件，提前 10 分鐘彈出提醒；事件顏色取自 `c`。
+- 對應表存在 `_cal`（id → {e: 事件ID, h: 雜湊}）。任務既不在清單也不在封存時才刪除事件；封存的任務事件會保留。
+- Notion 的嵌入框會擋掉「開啟其他 App／新分頁」這類動作（試過 `googlecalendar://`，無效）。
+
+## 測試方式
+- 用 Playwright（`/usr/bin/google-chrome --no-sandbox`）開本機檔案截圖驗證，視窗約 1100×760；Notion 實際嵌入框更小，請同時測一個較小視窗（約 900×580）。
+- 用 `add_init_script` 預先塞 `localStorage` 測資。
+- 沙盒通常沒有網路，不能 pip／npm 安裝。
+
+## 不要做的事
+- 不要覆蓋 `config.js`、不要上傳使用者沒要求的檔案。
+- 不要自行修改底圖外觀或重新排版整頁；改動前先確認。
+- 不要把整個大型 HTML 檔案內容印出來。
