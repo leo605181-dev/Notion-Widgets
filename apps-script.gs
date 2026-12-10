@@ -26,6 +26,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var s = load_(), inc = JSON.parse(e.postData.contents), touched = false;
+    if (inc && inc.add !== undefined) return json_(addTask_(s, inc));
     for (var k in inc) {
       if (!s[k] || inc[k].ts > s[k].ts) { s[k] = inc[k]; if (k === 'td:items' || k === 'td:archive') touched = true; }
     }
@@ -34,6 +35,27 @@ function doPost(e) {
     var out = JSON.parse(JSON.stringify(s)); delete out._cal; delete out._calError;
     return json_(out);
   } finally { lock.releaseLock(); }
+}
+
+// Siri 捷徑語音新增任務：POST {"add":"任務文字","when":"2026-12-10 15:00"}（when 可省略）
+function addTask_(s, inc) {
+  var txt = String(inc.add || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 60);
+  if (!txt) return { ok: false, error: '沒有任務內容' };
+  var items = parse_(s, 'td:items', []) || [];
+  var uid = function () { return Math.random().toString(36).slice(2, 10); };
+  var k = 0; while (k < items.length && items[k].t && String(items[k].t).trim()) k++;
+  if (k >= items.length) items.push({ t: '', d: false, id: uid() });
+  var it = items[k]; if (!it.id) it.id = uid();
+  it.t = txt; it.d = false; delete it.w; delete it.c;
+  var m = String(inc.when || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})\D+(\d{1,2})\D(\d{2})/);
+  if (m) it.w = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+  var e = 0; while (e < items.length && items[e].t && String(items[e].t).trim()) e++;
+  if (e >= items.length) items.push({ t: '', d: false, id: uid() });
+  while (items.length < 5) items.push({ t: '', d: false, id: uid() });
+  s['td:items'] = { v: JSON.stringify(items), ts: Date.now() };
+  try { reconcile_(s); } catch (err) { s._calError = String(err); }
+  file_().setContent(JSON.stringify(s));
+  return { ok: true, t: txt, w: it.w || null };
 }
 
 // 把代辦事項同步到 Google 日曆（單向：代辦事項 → 日曆）

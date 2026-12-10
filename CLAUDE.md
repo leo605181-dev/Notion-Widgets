@@ -38,6 +38,7 @@
 ## Google 日曆同步（apps-script.gs）
 - `td:items` 中有日期 `w` 的任務 → 預設日曆的 30 分鐘事件，提前 10 分鐘彈出提醒；事件顏色取自 `c`。
 - 對應表存在 `_cal`（id → {e: 事件ID, h: 雜湊}）。任務既不在清單也不在封存時才刪除事件；封存的任務事件會保留。
+- Siri 捷徑語音新增：`doPost` 收到 `{"add":"文字","when":"yyyy-MM-dd HH:mm"}`（`when` 可省略）時走 `addTask_`：填進 `td:items` 第一個空列（同 todoV9 的 `firstEmpty`），保留一個空列、至少 5 列，`ts=Date.now()` 讓各頁下次輪詢拉到；有日期就同步日曆。日期依 Apps Script 專案時區解析（應為 Asia/Taipei）。
 - Notion 的嵌入框會擋掉「開啟其他 App／新分頁」這類動作（試過 `googlecalendar://`，無效）。
 
 ## 測試方式
