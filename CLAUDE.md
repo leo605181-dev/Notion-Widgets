@@ -9,7 +9,7 @@
 |---|---|
 | `todoV9.html` | 主線任務（Main Quest）。5 列任務、日期牌、7 段式時鐘、成就殿堂 bar、排序按鈕、任務顏色、點日期牌彈出自製月曆 |
 | `daily-questV5.html` | 每日任務（Daily Quest）。5 列、日期便條、Lv／XP 面板 |
-| `archive.html` | 成就殿堂（封存紀錄）。獨立全版面頁，由主線任務的 bar 以新分頁開啟（`archive.html?v=...`）。嵌入框擋掉新分頁時（Obsidian 的 iframe 沒有 allow-popups，`window.open` 回傳 null），todoV9 改在原框內開 `archive.html?...&back=1`，archive 偵測 `back=1` 顯示「← 返回主線任務」。在 Obsidian 裡（父框 origin 為 app:／capacitor:）先試 `obsidian://open?file=成就殿堂` 跳到 vault 的「成就殿堂」筆記，1.2 秒內沒離開才退回原框內開啟 |
+| `archive.html` | 成就殿堂（封存紀錄）。獨立全版面頁，由主線任務的 bar 以新分頁開啟（`archive.html?v=...`）。嵌入框擋掉新分頁時（Obsidian 的 iframe 沒有 allow-popups，`window.open` 回傳 null），todoV9 改在原框內開 `archive.html?...&back=1`，archive 偵測 `back=1` 顯示「← 返回主線任務」。iPad Obsidian 的嵌入框擋掉 `obsidian://` 跳轉（實測無效），所以 vault 首頁的快速連結另有「🏆 成就殿堂」按鈕連到同名筆記 |
 | `sync.js` / `config.js` | 雲端同步。**不要修改或覆蓋 `config.js`**，裡面是使用者的 Apps Script `/exec` 網址 |
 | `side.html` | 首頁右側欄：Profile（圖）、目標里程碑（`gl:items`，4 列 `{t,p,d}`，點方框完成、點／拖進度條設 %、文字可直接編輯）、今日天氣（Open-Meteo 新北，免金鑰，`wx:cache` 快取 30 分鐘、不同步）。底圖 `img/109bfcca8d.webp`（670×880，裁自使用者的首頁參考圖） |
 | `index.html` | 入口頁（連到 todoV9 / daily-questV5 / archive） |
