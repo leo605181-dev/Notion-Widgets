@@ -9,7 +9,7 @@
 |---|---|
 | `todoV9.html` | 主線任務（Main Quest）。5 列任務、日期牌、7 段式時鐘、成就殿堂 bar、排序按鈕、任務顏色、點日期牌彈出自製月曆 |
 | `daily-questV5.html` | 每日任務（Daily Quest）。5 列、日期便條、Lv／XP 面板 |
-| `archive.html` | 成就殿堂（封存紀錄）。獨立全版面頁，由主線任務的 bar 以新分頁開啟（`archive.html?v=...`） |
+| `archive.html` | 成就殿堂（封存紀錄）。獨立全版面頁，由主線任務的 bar 以新分頁開啟（`archive.html?v=...`）。嵌入框擋掉新分頁時（Obsidian 的 iframe 沒有 allow-popups，`window.open` 回傳 null），todoV9 改在原框內開 `archive.html?...&back=1`，archive 偵測 `back=1` 顯示「← 返回主線任務」 |
 | `sync.js` / `config.js` | 雲端同步。**不要修改或覆蓋 `config.js`**，裡面是使用者的 Apps Script `/exec` 網址 |
 | `index.html` | 入口頁（連到 todoV9 / daily-questV5 / archive） |
 | `apps-script.gs` | 貼在 Google Apps Script 的程式（Drive 存 JSON + 同步 Google 日曆）。**這個在 Google 那邊，不是 GitHub Pages 跑的**；改了要請使用者貼上並「部署 → 管理部署作業 → 新版本」 |

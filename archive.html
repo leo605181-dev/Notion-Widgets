@@ -69,4 +69,14 @@ $("cp").onclick=function(){var t=txt(),b=this;(navigator.clipboard?navigator.cli
 $("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt()],{type:"text/plain"}));a.download="todo-archive.txt";a.click()};
 addEventListener("storage",render);addEventListener("sync-applied",render);setInterval(render,5000);render();
 })();
-</script></body></html>
+</script><script>/* 從嵌入框內開啟（?back=1）時顯示返回鈕 */
+(function(){
+  if(!/[?&]back=1/.test(location.search)) return;
+  var b=document.createElement("button");
+  b.textContent="← 返回主線任務";
+  b.setAttribute("style","position:fixed;left:10px;top:10px;z-index:99;font:900 15px/1 'Noto Serif TC',serif;color:#4a2f14;background:#e8cf93;border:2px solid #8a5a22;border-radius:8px;padding:10px 14px;box-shadow:0 2px 0 rgba(90,50,10,.4);cursor:pointer;-webkit-tap-highlight-color:transparent");
+  b.onclick=function(){ if(history.length>1) history.back(); else location.href="todoV9.html"; };
+  document.body.appendChild(b);
+})();
+</script>
+</body></html>

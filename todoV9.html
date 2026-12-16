@@ -359,5 +359,16 @@ body{display:flex;align-items:flex-end;justify-content:center;
   addEventListener("wheel",function(e){if(e.ctrlKey){e.preventDefault();set((window.__z||1)*Math.exp(-e.deltaY/200));}},{passive:false});
 })();
 </script>
+<script>/* 成就殿堂：嵌入框擋掉新分頁時（例如 Obsidian），改在原框內開啟，archive.html 會顯示返回鈕 */
+(function(){
+  var a=document.getElementById("ach"); if(!a) return;
+  a.addEventListener("click",function(e){
+    e.preventDefault();
+    var w=null; try{ w=window.open(a.href,"_blank"); }catch(err){}
+    if(w){ try{ w.opener=null; }catch(err){} return; }
+    location.href=a.href+(a.href.indexOf("?")<0?"?":"&")+"back=1";
+  });
+})();
+</script>
 </body>
 </html>
