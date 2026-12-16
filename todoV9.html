@@ -362,8 +362,13 @@ body{display:flex;align-items:flex-end;justify-content:center;
 <script>/* 成就殿堂：嵌入框擋掉新分頁時（例如 Obsidian），改在原框內開啟，archive.html 會顯示返回鈕 */
 (function(){
   var a=document.getElementById("ach"); if(!a) return;
+  /* Obsidian 的 Widget Bridge 外掛：有回應就請它打開 vault 的「成就殿堂」筆記 */
+  var bridge=false;
+  addEventListener("message",function(e){ if(e.source===parent&&e.data&&e.data.type==="obsidian-pong") bridge=true; });
+  if(parent!==window){ try{ parent.postMessage({type:"obsidian-ping"},"*"); }catch(err){} }
   a.addEventListener("click",function(e){
     e.preventDefault();
+    if(bridge){ parent.postMessage({type:"obsidian-open",file:"成就殿堂"},"*"); return; }
     var w=null; try{ w=window.open(a.href,"_blank"); }catch(err){}
     if(w){ try{ w.opener=null; }catch(err){} return; }
     var inFrame=function(){ location.href=a.href+(a.href.indexOf("?")<0?"?":"&")+"back=1"; };
