@@ -366,7 +366,17 @@ body{display:flex;align-items:flex-end;justify-content:center;
     e.preventDefault();
     var w=null; try{ w=window.open(a.href,"_blank"); }catch(err){}
     if(w){ try{ w.opener=null; }catch(err){} return; }
-    location.href=a.href+(a.href.indexOf("?")<0?"?":"&")+"back=1";
+    var inFrame=function(){ location.href=a.href+(a.href.indexOf("?")<0?"?":"&")+"back=1"; };
+    /* 在 Obsidian 裡：跳到 vault 的「成就殿堂」筆記；1.2 秒內沒離開畫面就退回原框內開啟 */
+    var par=""; try{ par=(location.ancestorOrigins&&location.ancestorOrigins[0])||document.referrer||""; }catch(err){}
+    if(/^(app|capacitor):|obsidian/i.test(par)){
+      var gone=false, mark=function(){ gone=true; };
+      addEventListener("pagehide",mark); addEventListener("blur",mark); document.addEventListener("visibilitychange",mark);
+      setTimeout(function(){ if(!gone&&!document.hidden) inFrame(); },1200);
+      location.href="obsidian://open?file="+encodeURIComponent("成就殿堂");
+      return;
+    }
+    inFrame();
   });
 })();
 </script>
