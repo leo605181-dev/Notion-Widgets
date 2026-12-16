@@ -2,7 +2,7 @@
 (function(){
   var URL=window.SYNC_URL; if(!URL) return;
   var LS=window.localStorage, set0=Storage.prototype.setItem, TSK="sync:ts";
-  var PRE=["td:items","td:archive","xp:awards","dq3:texts","dq3:done:"];
+  var PRE=["td:items","td:archive","xp:awards","dq3:texts","dq3:done:","gl:items"];
   function synced(k){ for(var i=0;i<PRE.length;i++) if(k.indexOf(PRE[i])===0) return true; return false; }
   var ts={};
   function loadTs(){ var o={}; try{ o=JSON.parse(LS.getItem(TSK)||"{}")||{}; }catch(e){} Object.keys(o).forEach(function(k){ if(ts[k]==null||o[k]>ts[k]) ts[k]=o[k]; }); }
