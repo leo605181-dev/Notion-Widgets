@@ -14,12 +14,19 @@
   var fresh=true; try{ for(var j=0;j<LS.length;j++) if(synced(LS.key(j))){ fresh=false; break; } }catch(e){}
   var de=document.documentElement;
   function reveal(){ de.style.visibility=""; }
-  de.style.visibility="hidden"; setTimeout(reveal,3000);
+  /* 已有本機資料：立刻顯示，雲端回來後就地更新；全新裝置才先隱藏（最多 3 秒） */
+  if(fresh){ de.style.visibility="hidden"; setTimeout(reveal,3000); }
+  /* 首次同步完成前，只有「使用者剛操作過」的寫入才算新資料；頁面自動寫入的記 0，讓雲端優先 */
+  var lastIn=0; ["pointerdown","keydown","input"].forEach(function(ev){ addEventListener(ev,function(){ lastIn=Date.now(); },true); });
   try{ for(var i=0;i<LS.length;i++){ var k=LS.key(i); if(synced(k)&&ts[k]==null) ts[k]=Date.now(); } saveTs(); }catch(e){}
   Storage.prototype.setItem=function(k,v){
     if(this===LS&&synced(k)){
       var old=LS.getItem(k); set0.call(this,k,v);
-      if(old===null||canon(old)!==canon(String(v))){ ts[k]=ready?Date.now():0; saveTs(); if(ready) later(); }
+      if(old===null||canon(old)!==canon(String(v))){
+        var user=ready||(lastIn&&Date.now()-lastIn<5000);
+        ts[k]=user?Date.now():0; saveTs();
+        if(ready) later(); else if(user) again=true;
+      }
       return;
     }
     return set0.call(this,k,v);

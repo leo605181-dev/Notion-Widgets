@@ -16,7 +16,7 @@
 
 ## 重要規則
 - 使用者堅持：**不要重新設計他給的框／底圖**，換圖時要保留所有原功能。
-- 每個頁面是**單一 HTML**，底圖與 sprite 以 base64 嵌在檔案裡（檔案很大，約 500–800 KB）。請用 Edit／sed／Python 做小範圍替換，**不要重寫整檔**，也不要在對話裡貼出整個檔案。
+- 底圖與 sprite 已從 HTML 拆到 `img/`（檔名＝內容 sha1 前 10 碼，讓瀏覽器長期快取；HTML 只剩 6–30 KB）。換圖時新增新檔名的圖並改引用，不要覆蓋舊檔（舊版 todoV8／daily-questV4 仍是 base64 備份）。請用 Edit／sed／Python 做小範圍替換，不要重寫整檔。
 - 版面用 em：舞台寬 `100em`，`1em = 寬度/100 px`；`fit()` 依視窗設定舞台 `font-size`。底圖為 1536 px 寬時，`1em = 15.36 px` 的原圖像素。有自己 font-size 的元素，要用 `--f`／`--fs` 變數搭配 `calc(Xem/var(--f))` 定位，否則會跑位。
 - `fit()` 預留頂端空間避免被 Notion 嵌入框右上角的工具列擋住：`Math.min(96,Math.max(24,innerHeight*0.1))`（依嵌入框高度等比例，24–96 px）。固定 96 px 在手機／小嵌入框會讓畫面縮太小。
 - `fit()` 寬度上限用 `innerWidth/0.91`（todoV9）、`innerWidth/0.96`（daily-questV5）：底圖左右有透明邊（約 4.5%／2%），讓舞台略寬於嵌入框、把透明邊推到框外，圖案剛好貼齊兩側。
@@ -32,7 +32,7 @@
 - XP `xp:awards`：`q:YYYY-M-D:i`=20（每日任務）、`t:<id>`=50（主線任務）。等級 = `floor(總XP/200)+1`。
 - 每日任務 `dq3:texts`、`dq3:done:YYYY-M-D`。
 - 成就殿堂 bar：目標每 30 件封存升一級（0–29 顯示 `x / 30`），星星依進度亮 0–3 顆。
-- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；頁面在首次拉取完成前先隱藏（最長 3 秒）；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。
+- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；本機已有資料時頁面立刻顯示、雲端回來後用 `sync-applied` 就地更新（只有全新裝置才先隱藏最多 3 秒）；首次同步完成前，只有使用者 5 秒內操作過（pointerdown／keydown／input）的寫入才記新時間戳，頁面自動寫入記 0 讓雲端優先；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。
 - 主線任務與每日任務的 `refresh()`、`sync-applied` 監聽、`hud()` 每 2 秒更新，改動時不要拿掉。
 
 ## Google 日曆同步（apps-script.gs）
