@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>今日概況｜習慣養成｜近期行程</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap">
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script>window.SYNC_NO_RELOAD=true;</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{display:flex;align-items:flex-end;justify-content:center;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#2b2016;-webkit-tap-highlight-color:transparent}
+/* 舞台寬 100em；有自己 font-size 的元素，left/top 用「舞台 em ÷ 自身字級」換算 */
+.stage{position:relative;flex:none;width:100em;font-size:4px;background:0 0/100% 100% no-repeat;display:none}
+body.p-today #today, body.p-habit #habit, body.p-up #up{display:block}
+#today{height:62.11em;background-image:url(img/a47da33d39.webp)}
+#habit{height:43.48em;background-image:url(img/c40aaaa79d.webp)}
+#up{height:56.82em;background-image:url(img/e68df49b7a.webp)}
+
+/* 今日概況 */
+.tv{position:absolute;right:calc(9.2em/5);width:calc(40em/5);text-align:right;font-size:5em;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:-.6em;pointer-events:none}
+.tap{position:absolute;left:8em;right:6em;height:9em;margin-top:-4.5em;border-radius:1.5em;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tap:active{background:rgba(220,170,70,.18)}
+
+/* 習慣養成 */
+#hcol{position:absolute;top:9.6em;height:29.4em;width:7em;margin-left:-3.5em;border-radius:1.2em;background:rgba(240,190,80,.22);box-shadow:inset 0 0 0 .25em rgba(214,150,40,.35)}
+.hline{position:absolute;left:14.1em;right:6em;height:.22em;background:rgba(170,140,95,.35)}
+.hn{position:absolute;left:calc(14.5em/3);width:calc(28em/3);font-size:3em;font-weight:700;line-height:1.3;margin-top:-.65em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}
+.hn:focus{text-overflow:clip;background:rgba(255,255,255,.7);border-radius:.2em}
+.hb{position:absolute;width:3.5em;height:3.5em;margin:-1.75em 0 0 -1.75em;border:.32em solid #3b2b1c;border-radius:.55em;background:#fff;cursor:pointer;touch-action:manipulation}
+.hb::before{content:"";position:absolute;left:-1.6em;right:-1.6em;top:-1.2em;bottom:-1.2em}
+.hb.on{background:#5bb32a;border-color:#3f7d1d;box-shadow:inset 0 -.3em 0 rgba(0,0,0,.15)}
+.hb.on::after{content:"";position:absolute;left:.95em;top:.15em;width:.95em;height:1.85em;border:solid #fff;border-width:0 .42em .42em 0;transform:rotate(40deg)}
+
+/* 近期行程 */
+.ud{position:absolute;left:9.75em;width:3.7em;height:3.7em;margin-top:-1.85em;border-radius:50%;box-shadow:inset -.35em -.45em .5em rgba(0,0,0,.25),inset .3em .3em .4em rgba(255,255,255,.5)}
+.ut,.ux{position:absolute;font-size:4.3em;font-weight:700;line-height:1.3;margin-top:-.65em;white-space:nowrap}
+.ut{left:calc(17.8em/4.3);width:calc(20em/4.3)}
+.ux{left:calc(39.8em/4.3);width:calc(51.5em/4.3);overflow:hidden;text-overflow:ellipsis}
+.ux.none{color:#9a8a76;font-weight:500}
+.uline{position:absolute;left:17.8em;right:10.5em;height:.22em;background:rgba(170,140,95,.35)}
+</style>
+</head>
+<body>
+<div class="stage" id="today">
+  <div class="tv" id="t0" style="top:calc(20.2em/5)"></div>
+  <div class="tv" id="t1" style="top:calc(30.3em/5)"></div>
+  <div class="tap" id="k2" style="top:40.7em" title="點一下 +10 分；長按歸零"></div>
+  <div class="tv" id="t2" style="top:calc(40.7em/5)"></div>
+  <div class="tap" id="k3" style="top:50.5em" title="點一下 +0.5 小時；長按歸零"></div>
+  <div class="tv" id="t3" style="top:calc(50.5em/5)"></div>
+</div>
+<div class="stage" id="habit"><div id="hcol"></div></div>
+<div class="stage" id="up"></div>
+<script>
+(function(){
+  var P=(location.search.match(/[?&]p=(today|habit|up)/)||[])[1]||"today";
+  document.body.className="p-"+P;
+  var stage=document.getElementById(P), H={today:62.11,habit:43.48,up:56.82}[P];
+  function fit(){ stage.style.fontSize=Math.min(innerWidth/100,innerHeight/H)+"px"; }
+  addEventListener("resize",fit); fit();
+
+  function J(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)||"null"); return v==null?d:v; }catch(e){ return d; } }
+  function dk(d){ d=d||new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function day0(t){ var d=t?new Date(t):new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+
+  /* ---------- 今日概況 ---------- */
+  function today(){
+    var items=J("td:items",[]), arc=J("td:archive",[]), t0=day0(), t1=t0+864e5;
+    var left=0, done=0;
+    items.forEach(function(it){ if(!it||!(it.t||"").trim()) return; if(!it.d) left++; else if(!it.dt||(it.dt>=t0&&it.dt<t1)) done++; });
+    arc.forEach(function(a){ if(a&&a.done>=t0&&a.done<t1) done++; });
+    var q=J("dq3:done:"+dk(),[]); if(Array.isArray(q)) q.forEach(function(v){ if(v) done++; });
+    var dy=J("dy:"+dk(),{});
+    document.getElementById("t0").textContent=left+" 項";
+    document.getElementById("t1").textContent=done+" 項";
+    document.getElementById("t2").textContent=(dy.m||0)+" 分";
+    document.getElementById("t3").textContent=(+(dy.f||0)).toFixed(1).replace(/\.0$/,"")+" 小時";
+  }
+  /* 今日學習／專注時數：點一下加，長按（0.6 秒）歸零 */
+  function counter(id,key,step){
+    var el=document.getElementById(id), timer=null, longed=false, st=null;
+    el.addEventListener("pointerdown",function(e){ st={x:e.clientX,y:e.clientY}; longed=false; timer=setTimeout(function(){ longed=true; set(0); },600); });
+    function cancel(){ clearTimeout(timer); }
+    el.addEventListener("pointercancel",function(){ cancel(); st=null; });
+    el.addEventListener("pointerleave",cancel);
+    el.addEventListener("pointerup",function(e){ cancel(); if(!st||longed) return; if(Math.abs(e.clientX-st.x)<8&&Math.abs(e.clientY-st.y)<8){ var dy=J("dy:"+dk(),{}); set(Math.round(((+dy[key]||0)+step)*10)/10); } st=null; });
+    el.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+    function set(v){ var k="dy:"+dk(), dy=J(k,{}); dy[key]=v; localStorage.setItem(k,JSON.stringify(dy)); today(); }
+  }
+
+  /* ---------- 習慣養成（每週一到週日；hb:names 名稱、hb:w:<週一日期> 勾選） ---------- */
+  var COLX=[45.3,52.7,60.1,67.7,75.2,82.8,90.9], ROWY=[18.15,24.13,30.0,35.87];
+  var DEFN=["運動 / 健身","學習 / 進修","飲食控制","早睡（23:30 前）"];
+  var hbEls=[], nameEls=[];
+  function monday(){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; }
+  function wkey(){ return "hb:w:"+dk(monday()); }
+  function names(){ var n=J("hb:names",null); return Array.isArray(n)&&n.length===4?n:DEFN.slice(); }
+  function grid(){ var g=J(wkey(),null); if(!Array.isArray(g)||g.length!==4) g=[[],[],[],[]]; return g.map(function(r){ var a=[]; for(var i=0;i<7;i++) a.push(!!(r&&r[i])); return a; }); }
+  function buildHabit(){
+    var hs=document.getElementById("habit");
+    [21.2,27.2,33.0].forEach(function(y){ var l=document.createElement("div"); l.className="hline"; l.style.top=y+"em"; hs.appendChild(l); });
+    ROWY.forEach(function(y,r){
+      var n=document.createElement("div"); n.className="hn"; n.contentEditable="true"; n.spellcheck=false; n.style.top="calc("+y+"em/3)"; hs.appendChild(n); nameEls.push(n);
+      n.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); n.blur(); } });
+      n.addEventListener("blur",function(){ var a=names(), v=n.textContent.trim()||DEFN[r]; if(a[r]!==v){ a[r]=v; localStorage.setItem("hb:names",JSON.stringify(a)); } n.textContent=v; });
+      var row=[];
+      COLX.forEach(function(x,c){
+        var b=document.createElement("div"); b.className="hb"; b.style.left=x+"em"; b.style.top=y+"em"; hs.appendChild(b); row.push(b);
+        b.addEventListener("click",function(){ var g=grid(); g[r][c]=!g[r][c]; localStorage.setItem(wkey(),JSON.stringify(g)); habit(); });
+      });
+      hbEls.push(row);
+    });
+  }
+  function habit(){
+    var n=names(), g=grid();
+    nameEls.forEach(function(el,r){ if(document.activeElement!==el) el.textContent=n[r]; });
+    hbEls.forEach(function(row,r){ row.forEach(function(b,c){ b.classList.toggle("on",g[r][c]); }); });
+    document.getElementById("hcol").style.left=COLX[(new Date().getDay()+6)%7]+"em";
+  }
+
+  /* ---------- 近期行程（主線任務中有日期、未完成、今天以後的前 4 筆） ---------- */
+  var CH={1:"#7986cb",2:"#33b679",3:"#8e24aa",4:"#e67c73",5:"#f6bf26",6:"#f4511e",7:"#039be5",8:"#616161",9:"#3f51b5",10:"#0b8043",11:"#d50000"};
+  var UY=[18.5,27.7,36.9,45.9], upEls=[];
+  function buildUp(){
+    var us=document.getElementById("up");
+    [22.7,32.0,41.2].forEach(function(y){ var l=document.createElement("div"); l.className="uline"; l.style.top=y+"em"; us.appendChild(l); });
+    UY.forEach(function(y){
+      var d=document.createElement("div"); d.className="ud"; d.style.top=y+"em";
+      var t=document.createElement("div"); t.className="ut"; t.style.top="calc("+y+"em/4.3)";
+      var x=document.createElement("div"); x.className="ux"; x.style.top="calc("+y+"em/4.3)";
+      us.appendChild(d); us.appendChild(t); us.appendChild(x); upEls.push({d:d,t:t,x:x});
+    });
+  }
+  function up(){
+    var t0=day0();
+    var a=J("td:items",[]).filter(function(it){ return it&&!it.d&&it.w&&it.w>=t0&&(it.t||"").trim(); }).sort(function(p,q){ return p.w-q.w; }).slice(0,4);
+    upEls.forEach(function(e,i){
+      var it=a[i];
+      if(it){ var d=new Date(it.w); e.d.style.display=""; e.d.style.background=CH[it.c]||"#f08a1e"; e.t.textContent=(d.getMonth()+1)+"/"+d.getDate(); e.x.textContent=it.t; e.x.classList.remove("none"); }
+      else{ e.d.style.display="none"; e.t.textContent=""; e.x.textContent=(i===0)?"目前沒有排定的行程":""; e.x.classList.toggle("none",i===0); }
+    });
+  }
+
+  var render={today:today,habit:habit,up:up}[P];
+  if(P==="today"){ counter("k2","m",10); counter("k3","f",0.5); }
+  if(P==="habit") buildHabit();
+  if(P==="up") buildUp();
+  render();
+  function refresh(){ if(document.activeElement&&document.activeElement.isContentEditable) return; render(); }
+  addEventListener("storage",refresh);
+  addEventListener("sync-applied",refresh);
+  setInterval(refresh,2000);
+})();
+</script>
+</body>
+</html>

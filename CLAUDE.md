@@ -12,6 +12,7 @@
 | `archive.html` | 成就殿堂（封存紀錄）。獨立全版面頁，由主線任務的 bar 以新分頁開啟（`archive.html?v=...`）。嵌入框擋掉新分頁時（Obsidian 的 iframe 沒有 allow-popups，`window.open` 回傳 null），todoV9 改在原框內開 `archive.html?...&back=1`，archive 偵測 `back=1` 顯示「← 返回主線任務」。iPad Obsidian 的嵌入框擋掉 `obsidian://` 跳轉（實測無效），所以 vault 裝了自製外掛 Widget Bridge（`.obsidian/plugins/widget-bridge`）：點 bar 先試 `window.open`；被擋時送 `parent.postMessage({type:"obsidian-open",file:"成就殿堂"})`，外掛打開筆記並回 `obsidian-opened`，0.5 秒沒回覆才在框內開啟（外掛只接受 src 為 leo605181-dev.github.io 的嵌入框）。vault 首頁的 todoV9 網址帶 `?v=N` 破快取。快速連結另有「🏆 成就殿堂」按鈕。archive 支援 `?k=1.4`（底圖往下拉長、列表變高多顯示幾筆，用 `--k` 變數乘各元素 top/height）與 `?solid=1`（純咖啡色 #2b1a0e 背景），vault 的「成就殿堂」筆記用這兩個參數。Widget Bridge 1.1 另外讓 frontmatter 有 `view-mode: reading` 的筆記（首頁、成就殿堂）自動用閱讀檢視，點圖片不會變成程式碼 |
 | `sync.js` / `config.js` | 雲端同步。**不要修改或覆蓋 `config.js`**，裡面是使用者的 Apps Script `/exec` 網址 |
 | `side.html` | 首頁右側欄：Profile（圖）、目標里程碑（`gl:items`，4 列 `{t,p,d}`，點方框完成、點進度條設 %（只認點一下，滑動捲動不會改到）、文字可直接編輯）、今日天氣（Open-Meteo 新北，免金鑰，`wx:cache` 快取 30 分鐘、不同步）。底圖 `img/109bfcca8d.webp`（670×880，裁自使用者的首頁參考圖） |
+| `dash.html` | 首頁第二排，`?p=today|habit|up` 各顯示一個面板（底圖 `img/a47da33d39.webp`／`c40aaaa79d.webp`／`e68df49b7a.webp`，裁自參考圖、清掉會變動的字）。今日概況：剩餘＝`td:items` 未勾選、已完成＝今天封存＋今天勾選的主線＋今天打勾的每日任務；今日學習／專注時數存在 `dy:YYYY-M-D` `{m,f}`，點一下 +10 分／+0.5 小時、長按歸零。習慣養成：`hb:names`（4 個名稱，可直接編輯）、`hb:w:<該週週一 YYYY-M-D>`（4×7 布林），今天那欄有金色底。近期行程：`td:items` 有日期、未完成、今天以後的前 4 筆，圓點顏色用任務的 `c` |
 | `index.html` | 入口頁（連到 todoV9 / daily-questV5 / archive） |
 | `apps-script.gs` | 貼在 Google Apps Script 的程式（Drive 存 JSON + 同步 Google 日曆）。**這個在 Google 那邊，不是 GitHub Pages 跑的**；改了要請使用者貼上並「部署 → 管理部署作業 → 新版本」 |
 
@@ -33,7 +34,7 @@
 - XP `xp:awards`：`q:YYYY-M-D:i`=20（每日任務）、`t:<id>`=50（主線任務）。等級 = `floor(總XP/200)+1`。
 - 每日任務 `dq3:texts`、`dq3:done:YYYY-M-D`。
 - 成就殿堂 bar：目標每 30 件封存升一級（0–29 顯示 `x / 30`），星星依進度亮 0–3 顆。
-- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`、`gl:items`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；本機已有資料時頁面立刻顯示、雲端回來後用 `sync-applied` 就地更新（只有全新裝置才先隱藏最多 3 秒）；首次同步完成前，只有使用者 5 秒內操作過（pointerdown／keydown／input）的寫入才記新時間戳，頁面自動寫入記 0 讓雲端優先；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。
+- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`、`gl:items`、`hb:*`、`dy:*`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；本機已有資料時頁面立刻顯示、雲端回來後用 `sync-applied` 就地更新（只有全新裝置才先隱藏最多 3 秒）；首次同步完成前，只有使用者 5 秒內操作過（pointerdown／keydown／input）的寫入才記新時間戳，頁面自動寫入記 0 讓雲端優先；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。
 - 主線任務與每日任務的 `refresh()`、`sync-applied` 監聽、`hud()` 每 2 秒更新，改動時不要拿掉。
 
 ## Google 日曆同步（apps-script.gs）
@@ -53,4 +54,4 @@
 - 不要把整個大型 HTML 檔案內容印出來。
 
 ## Obsidian 首頁（另一個私人倉庫 YANG-Library）
-- `首頁.md` 用 GitHub Pages 的網址嵌入：橫幅 `img/024e6df8d3.webp`、todoV9／daily-questV5／side.html 三欄、旅行卡 `img/5bba9bac80.webp`；樣式在 vault 的 `.obsidian/snippets/home.css`。
+- `首頁.md` 用 GitHub Pages 的網址嵌入：橫幅 `img/024e6df8d3.webp`、todoV9／daily-questV5／side.html 三欄；第二排 dash.html 三個面板＋旅行卡 `img/5bba9bac80.webp`（各自用 flex-grow＝寬高比讓高度對齊）；樣式在 vault 的 `.obsidian/snippets/home.css`。
