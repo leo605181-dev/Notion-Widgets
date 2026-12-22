@@ -13,6 +13,7 @@
 | `sync.js` / `config.js` | 雲端同步。**不要修改或覆蓋 `config.js`**，裡面是使用者的 Apps Script `/exec` 網址 |
 | `side.html` | 首頁右側欄：Profile（圖）、目標里程碑（`gl:items`，4 列 `{t,p,d}`，點方框完成、點進度條設 %（只認點一下，滑動捲動不會改到）、文字可直接編輯）、今日天氣（Open-Meteo 新北，免金鑰，`wx:cache` 快取 30 分鐘、不同步）。底圖 `img/109bfcca8d.webp`（670×880，裁自使用者的首頁參考圖） |
 | `dash.html` | 首頁第二排，`?p=today|habit|up` 各顯示一個面板（底圖 `img/a47da33d39.webp`／`c40aaaa79d.webp`／`e68df49b7a.webp`，裁自參考圖、清掉會變動的字）。今日概況：剩餘＝`td:items` 未勾選、已完成＝今天封存＋今天勾選的主線＋今天打勾的每日任務；今日學習／專注時數存在 `dy:YYYY-M-D` `{m,f}`，點一下 +10 分／+0.5 小時、長按歸零。習慣養成：`hb:names`（4 個名稱，可直接編輯）、`hb:w:<該週週一 YYYY-M-D>`（4×7 布林），今天那欄有金色底。近期行程：`td:items` 有日期、未完成、今天以後的前 4 筆，圓點顏色用任務的 `c` |
+| `restore.html` | 資料還原頁：列出這台裝置的 `bak:*` 備份，按鈕還原（封存用合併）。等 4 秒首次同步後才能按 |
 | `index.html` | 入口頁（連到 todoV9 / daily-questV5 / archive） |
 | `apps-script.gs` | 貼在 Google Apps Script 的程式（Drive 存 JSON + 同步 Google 日曆）。**這個在 Google 那邊，不是 GitHub Pages 跑的**；改了要請使用者貼上並「部署 → 管理部署作業 → 新版本」 |
 
@@ -34,7 +35,7 @@
 - XP `xp:awards`：`q:YYYY-M-D:i`=20（每日任務）、`t:<id>`=50（主線任務）。等級 = `floor(總XP/200)+1`。
 - 每日任務 `dq3:texts`、`dq3:done:YYYY-M-D`。
 - 成就殿堂 bar：目標每 30 件封存升一級（0–29 顯示 `x / 30`），星星依進度亮 0–3 顆。
-- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`、`gl:items`、`hb:*`、`dy:*`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；本機已有資料時頁面立刻顯示、雲端回來後用 `sync-applied` 就地更新（只有全新裝置才先隱藏最多 3 秒）；首次同步完成前，只有使用者 5 秒內操作過（pointerdown／keydown／input）的寫入才記新時間戳，頁面自動寫入記 0 讓雲端優先；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。
+- 同步：`sync.js` 攔截 `Storage.prototype.setItem`，同步 `td:items`、`td:archive`、`xp:awards`、`dq3:texts`、`dq3:done:*`、`gl:items`、`hb:*`、`dy:*`；以 `sync:ts` 做 last-write-wins；每 20 秒輪詢；本機已有資料時頁面立刻顯示、雲端回來後用 `sync-applied` 就地更新（只有全新裝置才先隱藏最多 3 秒）；首次同步完成前，只有使用者 5 秒內操作過（pointerdown／keydown／input）的寫入才記新時間戳，頁面自動寫入記 0 讓雲端優先；用 `window.SYNC_NO_RELOAD` 與 `sync-applied` 事件做就地刷新，避免畫面閃爍。**iOS 的 Obsidian 會清空嵌入框的 localStorage**（2026-12 手機上發生過：全新狀態的頁面自動寫入空任務、又剛好有點擊，被當成新資料蓋掉雲端的 td:items／td:archive）。現在全新裝置在首次同步前的寫入一律記 0，空的 td:items／td:archive 也不會被當成使用者資料；雲端要蓋掉本機較多內容時，本機先存 `bak:td:items`／`bak:td:archive`（不同步），用 `restore.html`（vault 筆記「資料還原」）還原。
 - 主線任務與每日任務的 `refresh()`、`sync-applied` 監聽、`hud()` 每 2 秒更新，改動時不要拿掉。
 
 ## Google 日曆同步（apps-script.gs）

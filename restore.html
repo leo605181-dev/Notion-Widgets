@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料還原</title>
+<script src="config.js"></script><script src="sync.js"></script>
+<style>
+body{margin:0;padding:14px;background:#faf6ec;color:#3a2a18;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans CJK TC",sans-serif}
+h1{font-size:20px;margin:0 0 6px}.sub{color:#7a5c3c;font-size:14px;margin-bottom:12px}
+.card{background:#fffdf7;border:2px solid #e2d3b2;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 4px}.meta{font-size:13px;color:#8a7056;margin-bottom:6px}
+ul{margin:4px 0 10px;padding-left:20px;font-size:14px}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid #8a5a22;background:#e8cf93;color:#4a2f14}
+button:disabled{opacity:.45}.ok{color:#2f7d1f;font-weight:700}
+</style></head><body>
+<h1>🛟 資料還原</h1>
+<div class="sub">這台裝置上曾被雲端蓋掉的主線任務／成就殿堂備份。按「還原」會放回去並同步到所有裝置。</div>
+<div id="out"></div>
+<script>
+var NAMES={"td:items":"主線任務","td:archive":"成就殿堂（封存）"};
+function fmt(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function render(){
+  var out=document.getElementById("out"),html="",any=false;
+  Object.keys(NAMES).forEach(function(k){
+    var b=null;try{b=JSON.parse(localStorage.getItem("bak:"+k)||"null");}catch(e){}
+    var cur=[];try{cur=JSON.parse(localStorage.getItem(k)||"[]")||[];}catch(e){}
+    var curN=cur.filter(function(x){return x&&(x.t||"").trim();}).length;
+    if(!b){html+='<div class="card"><h2>'+NAMES[k]+'</h2><div class="meta">這台裝置沒有備份（目前 '+curN+' 筆）</div></div>';return;}
+    any=true;var a=[];try{a=JSON.parse(b.v)||[];}catch(e){}
+    var items=a.filter(function(x){return x&&(x.t||"").trim();});
+    html+='<div class="card"><h2>'+NAMES[k]+'</h2><div class="meta">備份時間 '+fmt(b.at)+'｜備份 '+items.length+' 筆，目前 '+curN+' 筆</div><ul>'+
+      items.slice(0,30).map(function(x){return"<li>"+esc(x.t)+"</li>";}).join("")+(items.length>30?"<li>…</li>":"")+
+      '</ul><button data-k="'+k+'" disabled>還原這份</button> <span id="m-'+k.replace(":","-")+'"></span></div>';
+  });
+  if(!any) html+='<div class="sub">這台裝置沒有找到任何備份。</div>';
+  out.innerHTML=html;
+  /* 等首次同步跑完再開放按鈕，避免還原後又被雲端蓋回去 */
+  setTimeout(function(){[].forEach.call(document.querySelectorAll("button[data-k]"),function(btn){btn.disabled=false;});},4000);
+}
+document.addEventListener("click",function(e){
+  var k=e.target&&e.target.getAttribute&&e.target.getAttribute("data-k");if(!k)return;
+  var b=JSON.parse(localStorage.getItem("bak:"+k));
+  if(k==="td:archive"){/* 封存：合併目前與備份，不重複 */
+    var cur=[];try{cur=JSON.parse(localStorage.getItem(k)||"[]")||[];}catch(x){}
+    var seen={},m=[];JSON.parse(b.v).concat(cur).forEach(function(x){if(x&&!seen[x.id]){seen[x.id]=1;m.push(x);}});
+    localStorage.setItem(k,JSON.stringify(m));
+  } else localStorage.setItem(k,b.v);
+  e.target.disabled=true;document.getElementById("m-"+k.replace(":","-")).innerHTML='<span class="ok">已還原，正在同步到雲端</span>';
+});
+render();
+</script></body></html>

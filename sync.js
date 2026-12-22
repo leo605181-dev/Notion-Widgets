@@ -8,6 +8,16 @@
   function loadTs(){ var o={}; try{ o=JSON.parse(LS.getItem(TSK)||"{}")||{}; }catch(e){} Object.keys(o).forEach(function(k){ if(ts[k]==null||o[k]>ts[k]) ts[k]=o[k]; }); }
   function saveTs(){ loadTs(); try{ set0.call(LS,TSK,JSON.stringify(ts)); }catch(e){} }
   function sort(o){ if(Array.isArray(o)) return o.map(sort); if(o&&typeof o==="object"){ var r={}; Object.keys(o).sort().forEach(function(k){ r[k]=sort(o[k]); }); return r; } return o; }
+  /* 「沒有內容」的任務清單／封存：頁面在全新（被系統清空）的裝置上自動寫入的空資料，絕不能蓋掉雲端 */
+  function score(k,s){ try{ var a=JSON.parse(s); if(!Array.isArray(a)) return 0; return a.filter(function(x){ return x&&(x.t||"").trim(); }).length; }catch(e){ return 0; } }
+  function bigList(k){ return k==="td:items"||k==="td:archive"; }
+  function emptyish(k,s){ return bigList(k)&&score(k,s)===0; }
+  /* 雲端資料要蓋掉本機較多內容時，先在本機留一份備份 bak:<key>（不同步），可用 restore.html 還原 */
+  function backup(k,cur,rv){
+    if(!bigList(k)) return; var n=score(k,cur); if(n<=score(k,rv)) return;
+    try{ var b=JSON.parse(LS.getItem("bak:"+k)||"null"); if(b&&score(k,b.v)>=n) return; }catch(e){}
+    try{ set0.call(LS,"bak:"+k,JSON.stringify({v:cur,at:Date.now()})); }catch(e){}
+  }
   function canon(s){ try{ return JSON.stringify(sort(JSON.parse(s))); }catch(e){ return s; } }
   loadTs();
   var first=true, rl=false, ready=false, timer=null, busy=false, again=false;
@@ -23,7 +33,7 @@
     if(this===LS&&synced(k)){
       var old=LS.getItem(k); set0.call(this,k,v);
       if(old===null||canon(old)!==canon(String(v))){
-        var user=ready||(lastIn&&Date.now()-lastIn<5000);
+        var user=ready||(!fresh&&lastIn&&Date.now()-lastIn<5000&&!emptyish(k,String(v)));
         ts[k]=user?Date.now():0; saveTs();
         if(ready) later(); else if(user) again=true;
       }
@@ -50,7 +60,7 @@
         var rt=remote[k].ts||0;
         if(ts[k]==null||rt>ts[k]){
           var cur=LS.getItem(k);
-          if(cur===null||canon(cur)!==canon(remote[k].v)){ set0.call(LS,k,remote[k].v); changed=true; }
+          if(cur===null||canon(cur)!==canon(remote[k].v)){ if(cur!==null) backup(k,cur,remote[k].v); set0.call(LS,k,remote[k].v); changed=true; }
           ts[k]=rt;
         }
       });

@@ -47,7 +47,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-family:"Noto 
 
   /* ---- 目標里程碑（gl:items，雲端同步） ---- */
   var GK="gl:items", COL=["#2f8fe0","#5fb52a","#f08a1e","#e5533b"];
-  var DEF=[{t:"2026 Q1：完成 CCNA 認證",p:25,d:false},{t:"2026 Q2：作品集 2.0 上線",p:60,d:false},{t:"2026 Q3：存款達 100 萬",p:40,d:false},{t:"2027 Q1：轉職 MSP / Infra",p:10,d:false}];
+  var DEF=[{t:"2026 Q1：完成 CCNA 認證",p:0,d:false},{t:"2026 Q2：作品集 2.0 上線",p:0,d:false},{t:"2026 Q3：存款達 100 萬",p:0,d:false},{t:"2027 Q1：轉職 MSP / Infra",p:0,d:false}];
   function load(){ try{ var a=JSON.parse(localStorage.getItem(GK)||"null"); if(Array.isArray(a)&&a.length===4) return a; }catch(e){} return JSON.parse(JSON.stringify(DEF)); }
   var goals=load(), box=document.getElementById("goals"), rows=[];
   function save(){ localStorage.setItem(GK,JSON.stringify(goals)); }
