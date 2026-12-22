@@ -54,4 +54,4 @@
 - 不要把整個大型 HTML 檔案內容印出來。
 
 ## Obsidian 首頁（另一個私人倉庫 YANG-Library）
-- `首頁.md` 用 GitHub Pages 的網址嵌入：橫幅 `img/024e6df8d3.webp`、todoV9／daily-questV5／side.html 三欄；第二排 dash.html 三個面板＋旅行卡 `img/5bba9bac80.webp`（各自用 flex-grow＝寬高比讓高度對齊）；樣式在 vault 的 `.obsidian/snippets/home.css`。
+- `首頁.md` 用 GitHub Pages 的網址嵌入：橫幅 `img/024e6df8d3.webp`、todoV9／daily-questV5／side.html 三欄；第二排 dash.html 三個面板＋旅行卡 `img/5bba9bac80.webp`（各自用 flex-grow＝寬高比讓高度對齊）；樣式在 vault 的 `.obsidian/snippets/home.css`。橫幅下 6 張分類卡（`.cats`，圖 7ef38e639f／6c1f57b58e／5656786245／7f7a77ed53／b8c061d5da／2a0cf064c7，GPT 畫的單張卡）、第二排下 4 張入口卡（`.portals`，a7e7d6d0de 每日紀錄／0fbe1df58c 專案管理／64d8d83ab1 學習中心／65a8df3628 知識封存，裁自 GPT 整頁圖）、頁尾裝飾 1094c64873。卡片用 `data-note="筆記名"`／`data-daily`，由 Widget Bridge 1.2 處理點擊（每日紀錄＝開或建立 `07 每日紀錄/YYYY-MM-DD.md`，套 `模板/每日紀錄.md` 的 `{{date}}`／`{{week}}`）。
