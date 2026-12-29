@@ -53,7 +53,7 @@
   function sync(){
     if(busy){ again=true; return; } busy=true;
     loadTs();
-    fetch(URL,{method:"GET",redirect:"follow"}).then(function(r){ return r.json(); }).then(function(remote){
+    fetch(URL+(URL.indexOf("?")<0?"?":"&")+"_="+Date.now(),{method:"GET",redirect:"follow",cache:"no-store"}).then(function(r){ return r.json(); }).then(function(remote){
       var changed=false, up={};
       Object.keys(remote).forEach(function(k){
         if(!synced(k)) return;
