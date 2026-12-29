@@ -2,9 +2,48 @@ var FILE_NAME = 'notion-widgets-data.json';
 var EVENT_MINUTES = 30;   // 每個代辦事項在日曆上的長度（分鐘）
 var REMIND_MINUTES = 10;  // 事件開始前幾分鐘提醒
 
+// 固定使用同一份存檔（ID 記在指令碼屬性 FILE_ID）。以前用檔名找「第一個」，
+// 雲端硬碟裡出現兩份同名檔時會輪流讀寫不同檔，資料就像不見了一樣（2026-12 發生過）。
 function file_() {
-  var it = DriveApp.getFilesByName(FILE_NAME);
-  return it.hasNext() ? it.next() : DriveApp.createFile(FILE_NAME, '{}');
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('FILE_ID');
+  if (id) { try { var f = DriveApp.getFileById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  var best = null, it = DriveApp.getFilesByName(FILE_NAME);
+  while (it.hasNext()) { var g = it.next(); if (g.isTrashed()) continue; if (!best || g.getSize() > best.getSize()) best = g; }
+  if (!best) best = DriveApp.createFile(FILE_NAME, '{}');
+  props.setProperty('FILE_ID', best.getId());
+  return best;
+}
+
+// 一鍵修復：在編輯器選這個函式按「執行」。把所有同名存檔合併成一份並固定使用它，
+// 其他同名檔改名成「舊」不再被讀到。主線任務取內容最多的那份、封存全部合併，其餘資料取最新的。
+function fixFile() {
+  var files = [], it = DriveApp.getFilesByName(FILE_NAME);
+  while (it.hasNext()) files.push(it.next());
+  if (!files.length) { Logger.log('找不到存檔'); return; }
+  var datas = files.map(function (f) { try { return JSON.parse(f.getBlob().getDataAsString() || '{}'); } catch (e) { return {}; } });
+  var score = function (s) { var a = parse_(s, 'td:items', []) || []; return a.filter(function (x) { return x && String(x.t || '').trim(); }).length; };
+  var bi = 0; datas.forEach(function (d, i) { if (score(d) > score(datas[bi]) || (score(d) === score(datas[bi]) && files[bi].isTrashed() && !files[i].isTrashed())) bi = i; });
+  var out = {}, cal = {}, arch = {}, archOrder = [];
+  datas.forEach(function (d) {
+    Object.keys(d).forEach(function (k) {
+      if (k === '_cal') { Object.keys(d._cal || {}).forEach(function (id) { if (!cal[id]) cal[id] = d._cal[id]; }); return; }
+      if (k === '_calError' || k === 'td:items' || k === 'td:archive') return;
+      if (!out[k] || (d[k].ts || 0) > (out[k].ts || 0)) out[k] = d[k];
+    });
+    (parse_(d, 'td:archive', []) || []).forEach(function (a) { if (a && a.id && !arch[a.id]) { arch[a.id] = 1; archOrder.push(a); } });
+  });
+  var now = Date.now();
+  out['td:items'] = { v: datas[bi]['td:items'] ? datas[bi]['td:items'].v : '[]', ts: now };
+  archOrder.sort(function (a, b) { return (a.done || 0) - (b.done || 0); });
+  out['td:archive'] = { v: JSON.stringify(archOrder), ts: now };
+  out._cal = cal;
+  try { reconcile_(out); } catch (err) { out._calError = String(err); }
+  var target = files[bi];
+  if (target.isTrashed()) target.setTrashed(false);
+  target.setContent(JSON.stringify(out));
+  PropertiesService.getScriptProperties().setProperty('FILE_ID', target.getId());
+  files.forEach(function (f, i) { if (i !== bi) f.setName('notion-widgets-data（舊' + (i + 1) + '）.json'); });
+  Logger.log('完成：共 ' + files.length + ' 份同名存檔，主線任務 ' + score(out) + ' 筆、封存 ' + archOrder.length + ' 筆，已固定使用其中一份。');
 }
 function load_() {
   try { return JSON.parse(file_().getBlob().getDataAsString() || '{}'); } catch (e) { return {}; }
